@@ -839,7 +839,38 @@
                     imlaStatus.textContent = 'تعذر تشغيل الملف المختار';
                 });
             });
-            imlaAudio.addEventListener('ended', () => {
+           imlaAudio.addEventListener('ended', () => {
                 listenBtn.textContent = 'استمع للإملاء';
                 imlaStatus.textContent = 'انتهى التسجيل';
             });
+            // تجربة المصادر المتاحة في المستودع بالترتيب
+            const audioSources = ['./imla.mp3.m4a', './imla.m4a', './imla.mp3'];
+            let sourceIndex = 0;
+            imlaAudio.addEventListener('error', () => {
+                if (customAudioUrl) {
+                    imlaStatus.textContent = 'تعذر تشغيل الملف المختار';
+                    return;
+                }
+                sourceIndex++;
+                if (sourceIndex < audioSources.length) {
+                    imlaAudio.src = audioSources[sourceIndex];
+                    imlaAudio.load();
+                } else {
+                    defaultAudioMissing = true;
+                    listenBtn.textContent = 'استمع للإملاء';
+                    imlaStatus.innerHTML = 'لم يُعثر على ملف <bdi dir="ltr">./imla.mp3.m4a</bdi>';
+                    pickBtn.classList.remove('hidden');
+                }
+            });
+            // تعديل setDefaultSrcIfNeeded لاستخدام أول مصدر
+            setDefaultSrcIfNeeded = function () {
+                if (!customAudioUrl && !imlaAudio.getAttribute('src')) {
+                    imlaAudio.src = audioSources[0];
+                }
+            };
+            // تشغيل التهيئة
+            initDraggables();
+        })();
+    </script>
+</body>
+</html>
